@@ -5,6 +5,27 @@ All notable changes to this project are documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [0.1.5] - 2026-11-22
+
+Chat: continue on Telegram or Slack — continueOn, continuedOn, resolveAction results.
+
+### Added
+
+- Headless: `getState()` has `continueOn`, the messaging apps where the visitor can continue the
+  chat (Telegram and Slack today), in Knock's order, and `continuedOn`, the app where the chat
+  continued, once the visitor arrived there (`channel`, `at`, `url` and `actionId`), else `null`.
+  Pass an option's `actionId`, or `continuedOn.actionId`, to `resolveAction()` inside the
+  visitor's click. Skip a channel you do not know. See `docs/chat.md`, "Continue on another app".
+- Types: `KnockChatContinueOption`, `KnockChatContinuedOn` and `KnockChatActionResult`.
+
+### Changed
+
+- `resolveAction(actionId)` returns a `Promise<KnockChatActionResult>` in place of `void`:
+  `opened`; `blocked` when the browser did not open the tab (call `open()` inside a later click of
+  the visitor's, until `expiresAt`); or `failed` with a `reason` (`not-offered`, `continued`,
+  `rate-limited`, `session-ended` or `network`; read a reason you do not know as `network`). Code
+  that ignores the result still compiles.
+
 ## [0.1.4] - 2026-11-18
 
 ### Added
@@ -157,6 +178,7 @@ First public release.
 - `knockai/testing`: an in-memory mock for your tests.
 - Core is about 1.7 KB gzip, with zero dependencies.
 
+[0.1.5]: https://github.com/knock-org/knock-sdk/releases/tag/v0.1.5
 [0.1.4]: https://github.com/knock-org/knock-sdk/releases/tag/v0.1.4
 [0.1.3]: https://github.com/knock-org/knock-sdk/releases/tag/v0.1.3
 [0.1.2]: https://github.com/knock-org/knock-sdk/releases/tag/v0.1.2

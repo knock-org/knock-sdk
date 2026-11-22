@@ -1,6 +1,6 @@
 {
   "name": "@knock-ai/sdk",
-  "version": "0.1.4",
+  "version": "0.1.5",
   "description": "Knock AI SDK \u2014 identify people, send events and open the Knock widget from your website or your logged-in app. Zero dependencies.",
   "license": "MIT",
   "homepage": "https://knock-ai.com",
@@ -133,12 +133,14 @@
     "test": "vitest run",
     "test:watch": "vitest",
     "size": "size-limit",
-    "check": "npm run typecheck && npm run test && npm run build && npm run types:check && npm run api:check && npm run snippet:check && npm run size",
+    "check": "npm run typecheck && npm run test && npm run build && npm run types:check && npm run api:check && npm run snippet:check && npm run chat-types:check && npm run size",
     "snippet:sync": "node scripts/sync-snippet.mjs",
     "snippet:check": "node scripts/sync-snippet.mjs --check",
     "types:check": "tsc -p type-tests/tsconfig.json",
     "api:sync": "node scripts/sync-api.mjs",
-    "api:check": "node scripts/sync-api.mjs --check"
+    "api:check": "node scripts/sync-api.mjs --check",
+    "chat-types:sync": "node scripts/sync-chat-types.mjs",
+    "chat-types:check": "node scripts/sync-chat-types.mjs --check"
   },
   "peerDependencies": {
     "@angular/core": ">=17",

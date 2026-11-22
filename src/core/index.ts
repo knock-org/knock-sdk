@@ -45,7 +45,10 @@ export type {
 } from './types.js';
 export type {
   KnockChatAction,
+  KnockChatActionResult,
   KnockChatClient,
+  KnockChatContinuedOn,
+  KnockChatContinueOption,
   KnockChatConversation,
   KnockChatMessage,
   KnockChatPart,

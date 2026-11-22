@@ -399,7 +399,7 @@ The client has five methods:
 | `subscribe(listener)` | Calls `listener` once after each change. Returns a function that stops it. |
 | `send(text)` | Sends a visitor message, and starts the conversation when needed. `false`, and nothing sent, when the text is empty after trimming, longer than 4,000 characters, or the status is `'unavailable'`. |
 | `retry(messageId)` | Sends a `'failed'` visitor message again. |
-| `resolveAction(actionId)` | Runs an action of an `actions` part (book a meeting opens Knock's booking page in a new tab). Call it inside the visitor's click. |
+| `resolveAction(actionId)` | Runs an action: one of an `actions` part (book a meeting opens Knock's booking page in a new tab), or the `actionId` of a `continueOn` option or of `continuedOn`. Call it inside the visitor's click. It resolves with what happened (a `KnockChatActionResult`, see [Continue on another app](#continue-on-another-app)). |
 
 `getState()` gives a `KnockChatConversation`:
 
@@ -414,6 +414,10 @@ The client has five methods:
 - `starters`: suggested first messages, empty after the visitor's first message.
 - `unread`: messages that came while your UI was not open: before your first `open()`, and after a
   `close()` until the next `open()`.
+- `continueOn`: the messaging apps where the visitor can continue this chat, in Knock's order, each
+  a `KnockChatContinueOption` (`channel` and `actionId`). Empty when there are none.
+- `continuedOn`: the app where this chat continued, once the visitor arrived there, else `null`. See
+  [Continue on another app](#continue-on-another-app).
 
 A person (`KnockChatPerson`) has `kind` (`'visitor'`, `'agent'` or `'rep'`), `name` (`null` for the
 visitor) and `imageUrl`. The agent's `imageUrl` is your `agentImageUrl` as a full URL, or `null`
@@ -439,6 +443,33 @@ function renderPart(part: KnockChatPart) {
   }
 }
 ```
+
+### Continue on another app
+
+`continueOn` lists the apps where the visitor can continue the chat: `channel` is `'telegram'`,
+`'slack'`, `'whatsapp'` or `'linkedin'` today. Skip a channel you do not know. Draw a button for each
+option, and pass its `actionId` to `resolveAction()` as it is, inside the visitor's click, so the
+browser does not block the tab it opens. The result (`KnockChatActionResult`) says what happened:
+
+| `status` | What to do |
+|---|---|
+| `'opened'` | Nothing: the app's page opened. |
+| `'blocked'` | The browser did not open the tab (or the page is in an in-app browser). Call `open()` inside a later click of the visitor's, until `expiresAt` (ms since epoch; `null`: no end). Past it `open()` opens nothing, and a new tap on the option gets a fresh link. |
+| `'failed'` | Nothing opened. `reason` is `'not-offered'` (drop the option), `'continued'` (the chat already continued there: `continuedOn` follows), `'rate-limited'`, `'session-ended'` (`error` fires) or `'network'`. Read a reason you do not know as `'network'`. |
+
+```ts
+async function onContinueClick(chat: KnockChatClient, option: KnockChatContinueOption) {
+  const result = await chat.resolveAction(option.actionId);
+  if (result.status === 'blocked') showTapToOpen(() => result.open());
+  if (result.status === 'failed') showError(result.reason);
+}
+```
+
+No URL is exposed. Once the visitor arrived in the app, `continuedOn` (`KnockChatContinuedOn`) has
+`channel`, `at` (ms since epoch), `url` and `actionId`, and the chat goes on in your UI too. To take
+the visitor back to that app: when `actionId` is set, pass it to `resolveAction()` inside the
+visitor's click, as an option's id, with the same results; when it is `null`, open `url` (`null` when
+there is no link to give).
 
 In React, keep the client in module scope and read it with `useSyncExternalStore`:
 

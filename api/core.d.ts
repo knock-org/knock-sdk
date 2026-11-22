@@ -1,7 +1,7 @@
 // dist/types/core/index.d.ts
 import type { KnockSDK } from './types.js';
 export type { KnockChat, KnockChatColors, KnockChatOpenEvent, KnockChatOpenOptions, KnockChatOptions, KnockChatPreset, KnockChatScreens, KnockChatSkin, KnockChatTestScenario, KnockEnvironment, KnockEventMap, KnockEventName, KnockFieldValue, KnockIdentifyTraits, KnockInitOptions, KnockModalOpenOptions, KnockRuntime, KnockSDK, KnockSchedulingHandle, KnockSchedulingLoadOptions, KnockSchedulingStatus, KnockSchedulingStatusChange, KnockSdkBootConfig, KnockTagSurface, } from './types.js';
-export type { KnockChatAction, KnockChatClient, KnockChatConversation, KnockChatMessage, KnockChatPart, KnockChatPerson, } from './chat-types.js';
+export type { KnockChatAction, KnockChatActionResult, KnockChatClient, KnockChatContinuedOn, KnockChatContinueOption, KnockChatConversation, KnockChatMessage, KnockChatPart, KnockChatPerson, } from './chat-types.js';
 export { VERSION } from './version.js';
 /**
  * Builds one independent KnockSDK instance: its own queue, emitter and ready
@@ -402,8 +402,11 @@ export interface KnockChatClient {
     send(text: string): boolean;
     /** Sends a 'failed' visitor message again. */
     retry(messageId: string): void;
-    /** Runs an action of an 'actions' part. Call it inside the visitor's click. */
-    resolveAction(actionId: string): void;
+    /**
+     * Runs an action: one of an 'actions' part, or the `actionId` of a `continueOn` option or of `continuedOn`. Call it inside the visitor's click,
+     * so the page it opens is not blocked. It resolves with what happened (KnockChatActionResult).
+     */
+    resolveAction(actionId: string): Promise<KnockChatActionResult>;
 }
 export interface KnockChatConversation {
     /**
@@ -418,7 +421,45 @@ export interface KnockChatConversation {
     starters: readonly string[];
     /** Messages from the agent or a rep that arrived while your UI was closed. */
     unread: number;
+    /** The messaging apps the visitor can continue this chat on, in Knock's order. Empty when there are none. */
+    continueOn: readonly KnockChatContinueOption[];
+    /** The app this chat continued on, once the visitor arrived there. The chat goes on here too. */
+    continuedOn: KnockChatContinuedOn | null;
 }
+/** An app the visitor can continue on. Skip a channel you do not know. Pass `actionId` to `resolveAction()` as it is. */
+export interface KnockChatContinueOption {
+    /** 'telegram', 'slack', 'whatsapp' or 'linkedin' today. */
+    channel: string;
+    actionId: string;
+}
+export interface KnockChatContinuedOn {
+    channel: string;
+    /** When, ms since epoch. */
+    at: number;
+    /** Opens that app. null when there is no link to give. */
+    url: string | null;
+    /** Pass it to resolveAction() inside the visitor's click to sign them back into the app; null: open `url`. */
+    actionId: string | null;
+}
+/**
+ * What `resolveAction()` did. 'opened': the page opened. 'blocked': a continue option whose tab the browser did not open;
+ * call `open()` inside a later click of the visitor's, until `expiresAt` (ms; null: no end). That is 15 minutes after the
+ * tap at most, while the link still takes a new browser; past it `open()` opens nothing, and a new tap on the option gets a
+ * fresh link. No URL is exposed. 'failed': nothing opened (an answer that takes over 20 seconds is 'network').
+ * 'not-offered': the option is no longer offered, drop it. 'continued': the chat already
+ * continued on that app (`continuedOn` follows). 'session-ended': the chat's session ended, and `error` fires.
+ * Read a reason you do not know as 'network'.
+ */
+export type KnockChatActionResult = {
+    status: 'opened';
+} | {
+    status: 'blocked';
+    open(): void;
+    expiresAt: number | null;
+} | {
+    status: 'failed';
+    reason: 'not-offered' | 'continued' | 'rate-limited' | 'session-ended' | 'network';
+};
 /** One run of parts from one author. A long reply can arrive as more than one message: group by author. */
 export interface KnockChatMessage {
     /** Stable. A visitor message keeps its id from 'sending' to 'sent'. */

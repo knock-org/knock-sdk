@@ -87,8 +87,12 @@ readiness check is needed. On the server every call does nothing.
   and downloads no UI (when the tag's config has no chat, the tag loads its headless chunk, about 16 kB
   gzip). Set it in
   `init({ chat })`. The client has `getState()` (a `KnockChatConversation`: `status`, `messages`,
-  `typing`, `starters`, `unread`; the same object until it changes), `subscribe(listener)`,
-  `send(text)` (a boolean), `retry(messageId)` and `resolveAction(actionId)`. A message has `parts`
+  `typing`, `starters`, `unread`, `continueOn`, `continuedOn`; the same object until it changes),
+  `subscribe(listener)`, `send(text)` (a boolean), `retry(messageId)` and `resolveAction(actionId)`
+  (a promise of a `KnockChatActionResult`: `opened`, `blocked` with `open()` and `expiresAt`, or
+  `failed` with a `reason`). `continueOn` lists the apps the visitor can continue on (`{ channel,
+  actionId }`: pass `actionId` to `resolveAction()` inside the click); `continuedOn` is the app the
+  chat continued on (`{ channel, at, url, actionId }`) or null. A message has `parts`
   of type `text` (Markdown for the agent and reps), `image`, `actions` (`{ id, label, primary, kind }`)
   or `joined`; skip a type you don't know, later versions can add some. `open()` and `close()` mark
   your UI as shown or hidden.

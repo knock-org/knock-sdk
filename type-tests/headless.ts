@@ -1,6 +1,13 @@
 // A vendor's headless chat against the built package: each line under @ts-expect-error fails, the line above it passes.
 import { knock } from '@knock-ai/sdk';
-import type { KnockChatClient, KnockChatColors, KnockChatPart } from '@knock-ai/sdk';
+import type {
+  KnockChatActionResult,
+  KnockChatClient,
+  KnockChatColors,
+  KnockChatContinuedOn,
+  KnockChatContinueOption,
+  KnockChatPart,
+} from '@knock-ai/sdk';
 
 const seen: string[] = [];
 
@@ -57,6 +64,33 @@ function use(chat: KnockChatClient): void {
 
   for (const part of message.parts) draw(chat, part);
   seen.push(String(sent), String(count), String(failed), String(pending));
+  void handoff(chat);
+}
+
+// Continue on Telegram or Slack: resolveAction resolves with what happened.
+async function handoff(chat: KnockChatClient): Promise<void> {
+  const options: readonly KnockChatContinueOption[] = chat.getState().continueOn;
+  for (const o of options) {
+    seen.push(o.channel);
+    const r: KnockChatActionResult = await chat.resolveAction(o.actionId);
+    if (r.status === 'blocked') r.open();
+    if (r.status === 'blocked') seen.push(String(r.expiresAt));
+    if (r.status === 'failed') seen.push(r.reason);
+    // @ts-expect-error only a blocked result opens
+    if (r.status === 'opened') r.open();
+    // @ts-expect-error a failure's reason is one of five
+    if (r.status === 'failed' && r.reason === 'timeout') seen.push('timeout');
+    // @ts-expect-error the options are read-only
+    chat.getState().continueOn.length = 0;
+  }
+
+  const continued: KnockChatContinuedOn | null = chat.getState().continuedOn;
+  const back: string | null | undefined = chat.getState().continuedOn?.actionId;
+  const url: string | null | undefined = continued?.url;
+  // @ts-expect-error continuedOn is null until the chat continued
+  seen.push(chat.getState().continuedOn.channel);
+  if (back) await chat.resolveAction(back);
+  seen.push(String(url));
 }
 
 knock.init({ tagId: 'tag_1', chat: { headless: use } });

@@ -20,6 +20,12 @@ import { VERSION } from './version.js';
 export type {
   KnockChat,
   KnockChatColors,
+  KnockChatTypography,
+  KnockChatShape,
+  KnockChatBubble,
+  KnockChatLayout,
+  KnockChatSidebar,
+  KnockChatMotion,
   KnockChatOpenEvent,
   KnockChatOpenOptions,
   KnockChatOptions,

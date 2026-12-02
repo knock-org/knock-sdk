@@ -23,19 +23,24 @@ dependencies, and the core is ≤ 2.4 KB gzip.
 
 ## Install with your AI agent
 
-1. Add the install skill to your coding agent:
+1. Add Knock's skills to your coding agent:
 
    ```bash
    npx skills add knock-org/knock-sdk
    ```
 
-   It installs the skill for the agents it detects (Claude Code, Codex, Cursor, GitHub Copilot,
-   Gemini CLI, Windsurf, OpenCode and others). To choose, add `-a <agent>`, for example `-a cursor`.
+   It offers two skills, `install-knock-sdk` and `customize-knock-chat`: select both. It installs
+   them for the agents it detects (Claude Code, Codex, Cursor, GitHub Copilot, Gemini CLI,
+   Windsurf, OpenCode and others). To choose, add `-a <agent>`, for example `-a cursor`.
 2. Ask your agent to install the Knock SDK. In Claude Code you can type `/install-knock-sdk`, and
    in Codex `$install-knock-sdk`.
 
 It tells you what it will do and asks before it starts. Then it looks through your project, suggests
 events to track, asks for your tag id, shows you a plan, and installs `@knock-ai/sdk`.
+
+Once the SDK is in, use `customize-knock-chat` to change the Knock chat: its look, what opens it,
+where it shows, test mode, or why it doesn't show. Ask your agent to customize the Knock chat, or
+type `/customize-knock-chat` in Claude Code and `$customize-knock-chat` in Codex.
 
 If your agent doesn't support skills, paste this into it:
 

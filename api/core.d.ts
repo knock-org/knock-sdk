@@ -1,6 +1,6 @@
 // dist/types/core/index.d.ts
 import type { KnockSDK } from './types.js';
-export type { KnockChat, KnockChatColors, KnockChatOpenEvent, KnockChatOpenOptions, KnockChatOptions, KnockChatPreset, KnockChatScreens, KnockChatSkin, KnockChatTestScenario, KnockEnvironment, KnockEventMap, KnockEventName, KnockFieldValue, KnockIdentifyTraits, KnockInitOptions, KnockModalOpenOptions, KnockRuntime, KnockSDK, KnockSchedulingHandle, KnockSchedulingLoadOptions, KnockSchedulingStatus, KnockSchedulingStatusChange, KnockSdkBootConfig, KnockTagSurface, } from './types.js';
+export type { KnockChat, KnockChatColors, KnockChatTypography, KnockChatShape, KnockChatBubble, KnockChatLayout, KnockChatSidebar, KnockChatMotion, KnockChatOpenEvent, KnockChatOpenOptions, KnockChatOptions, KnockChatPreset, KnockChatScreens, KnockChatSkin, KnockChatTestScenario, KnockEnvironment, KnockEventMap, KnockEventName, KnockFieldValue, KnockIdentifyTraits, KnockInitOptions, KnockModalOpenOptions, KnockRuntime, KnockSDK, KnockSchedulingHandle, KnockSchedulingLoadOptions, KnockSchedulingStatus, KnockSchedulingStatusChange, KnockSdkBootConfig, KnockTagSurface, } from './types.js';
 export type { KnockChatAction, KnockChatActionResult, KnockChatClient, KnockChatContinuedOn, KnockChatContinueOption, KnockChatConversation, KnockChatMessage, KnockChatPart, KnockChatPerson, } from './chat-types.js';
 export { VERSION } from './version.js';
 /**
@@ -117,9 +117,6 @@ export interface KnockChatOpenEvent {
 }
 /** Names of the chat's built-in looks. Other names are passed through to the chat as they are. */
 export type KnockChatPreset = 'harbor' | 'nightshift' | 'fieldbook' | 'signal' | 'terminal' | 'pixel';
-type KnockChatSkinGroup = {
-    [key: string]: unknown;
-};
 /**
  * The chat's colours, each a hex colour like `'#2346D8'`. A key you set replaces the look's value;
  * a key you leave out keeps the look's.
@@ -168,6 +165,121 @@ export interface KnockChatColors {
     /** Text and buttons in the header. */
     headerFg?: string;
 }
+/**
+ * The chat's type. Out of range numbers are clamped and unknown values fall back to the look's, each with one
+ * console warning.
+ */
+export interface KnockChatTypography {
+    /** A font pairing of the chat: `'geist'`, `'plex'`, `'archivo'`, `'schibsted'`, `'figtree'`, `'jakarta'`, `'lato'`, `'roboto'` or `'system'`. */
+    pairing?: string;
+    /** A CSS font stack for messages and the composer, such as `'"Libre Franklin", sans-serif'`. Wins over `pairing`. */
+    body?: string | null;
+    /** A CSS font stack for the header, titles and the bubble's label. Wins over `pairing`. */
+    display?: string | null;
+    /** A CSS font stack for code. Wins over `pairing`. */
+    mono?: string | null;
+    /** The text size in px: 12 to 20. */
+    size?: number;
+    /** Font weights by role: `regular`, `medium`, `strong` and `display`. */
+    weights?: {
+        regular?: number;
+        medium?: number;
+        strong?: number;
+        display?: number;
+    };
+    /** Letter spacing of the display face, a CSS length such as `'-0.01em'`. */
+    displayTracking?: string;
+    /** `'uppercase'` sets titles in capitals. */
+    displayCase?: 'none' | 'uppercase';
+    /** The face of the agent's replies. */
+    replyFont?: 'body' | 'display';
+    /** `false`: the chat links no web fonts, because your page serves the faces it names. */
+    loadFonts?: boolean;
+}
+/** Corners and borders. */
+export interface KnockChatShape {
+    /** The panel's corner radius in px: 0 to 28. */
+    radius?: number;
+    /** The width of borders and dividers in px: 0 to 3. */
+    borderWidth?: number;
+    /** The message bubbles' corner radius in px. `null` follows the look. */
+    bubbleRadius?: number | null;
+    /** The buttons' corner radius in px. `null` follows the look. */
+    buttonRadius?: number | null;
+}
+/** The launcher bubble in the page's corner. */
+export interface KnockChatBubble {
+    /** Its size in px: 44 to 72. */
+    size?: number;
+    /** The space in px between its edge and its picture (`assets.bubble`), on every side: 0 to 16. Default 7. */
+    inset?: number;
+    /** The space in px between its picture or icon and its label: 0 to 16. Default 8. */
+    gap?: number;
+    /** Text on the bubble, up to 24 characters. A label turns the bubble into a pill. */
+    label?: string | null;
+    /** Its icon when there is no picture: `'chat'`, `'spark'`, `'help'`, `'calendar'` and others. */
+    icon?: string;
+    /** With `launcher: 'buttons'`: `false` never adds the bubble after the visitor has sent a message. */
+    late?: boolean;
+}
+/** The chat docked to a side of the page, in place of the floating panel (`layout.mode: 'sidebar'`). */
+export interface KnockChatSidebar {
+    /** Its width in px, between `minWidth` and `maxWidth`. */
+    width?: number;
+    /** The narrowest it can be in px: 280 to 480. */
+    minWidth?: number;
+    /** The widest it can be in px: up to 960. */
+    maxWidth?: number;
+    /** The visitor can drag its edge to resize it. */
+    resizable?: boolean;
+    /** `'push'` moves the page aside, `'overlay'` covers it, `'auto'` lets the chat choose. */
+    behavior?: 'auto' | 'push' | 'overlay';
+    /** The element the sidebar pushes, a CSS selector. Default `'body'`. */
+    pushTarget?: string;
+    /** Space above it in px, for a fixed header: 0 to 160. */
+    top?: number;
+    /** Space between it and the window's edges in px: 0 to 24. */
+    inset?: number;
+    /** What opens it: the corner `'bubble'`, or a `'tab'` on the page's edge. */
+    trigger?: 'bubble' | 'tab';
+    /** A keyboard shortcut that opens and closes it, like `'mod+i'`. `null`: none. */
+    shortcut?: string | null;
+    /** Remembers its width, and whether it was open in this browser session. */
+    persist?: boolean;
+    /** Opens on the first page of a browser session. */
+    defaultOpen?: boolean;
+    /** A header button lets it fill the window. */
+    expand?: boolean;
+    /** Below this window width in px it is not docked (481 to 1440): `responsive.mobilePresentation` applies. */
+    breakpoint?: number;
+}
+/** Where the chat sits and how big it is. */
+export interface KnockChatLayout {
+    position?: 'left' | 'right';
+    /** The distance from the window's edges in px: 0 to 48. */
+    offset?: number;
+    /** The panel's width in px: 320 to 480. */
+    width?: number;
+    /** The panel's height in px: 480 to 800. */
+    height?: number;
+    /** On larger screens: a floating `'panel'`, or a `'sidebar'` docked to a side. */
+    mode?: 'panel' | 'sidebar';
+    /** Panel mode: a header button lets the chat fill the window. */
+    expand?: boolean;
+    /** The chat's stacking order on your page. */
+    zIndex?: number;
+    sidebar?: KnockChatSidebar;
+}
+/** How the chat opens and closes. */
+export interface KnockChatMotion {
+    /** The open and close effect: `'morph'` grows out of the bubble or your element, `'fade'`, `'appear'` (a short fade and scale), `'crt'`. */
+    preset?: 'morph' | 'fade' | 'crt' | 'appear';
+    curve?: 'smooth' | 'snappy' | 'calm';
+    /** Faster or slower: 0.25 to 2. */
+    speed?: number;
+    /** A WebGL effect on the morph. */
+    webgl?: 'off' | 'liquid' | 'ripple' | 'dissolve';
+}
 /** How the chat looks. Each key you set replaces that part of the look; the chat fills in the rest. */
 export interface KnockChatSkin {
     /** A built-in look to start from. A skin that names a preset drops the look set in your Knock tag. */
@@ -178,13 +290,22 @@ export interface KnockChatSkin {
     colorsDark?: KnockChatColors | null;
     /** The light palette of a dark look (`nightshift`), shown in light mode. */
     colorsLight?: KnockChatColors | null;
-    typography?: KnockChatSkinGroup;
-    shape?: KnockChatSkinGroup;
-    layout?: KnockChatSkinGroup;
-    bubble?: KnockChatSkinGroup;
-    motion?: KnockChatSkinGroup;
+    typography?: KnockChatTypography;
+    shape?: KnockChatShape;
+    layout?: KnockChatLayout;
+    bubble?: KnockChatBubble;
+    motion?: KnockChatMotion;
+    /** Space in the conversation. */
+    density?: 'compact' | 'comfortable' | 'airy';
+    /** The panel's shadow. */
+    elevation?: 'soft' | 'flat' | 'hard';
+    /** The agent's replies as plain `'text'` on the page, or in a `'bubble'`. */
+    replies?: 'text' | 'bubble';
     direction?: 'ltr' | 'rtl';
-    responsive?: KnockChatSkinGroup;
+    /** On phones (and below `layout.sidebar.breakpoint`): the chat as a `'fullscreen'` page, a `'sheet'` from the bottom, or the `'floating'` panel. */
+    responsive?: {
+        mobilePresentation?: 'fullscreen' | 'sheet' | 'floating';
+    };
     /**
      * Pictures by URL, one per place: each an `https://` or `http://` URL, or a path on your site.
      * Anything else is ignored. Without one, or when it fails to load, the place shows what it shows
@@ -385,7 +506,6 @@ declare global {
     interface Element {
     }
 }
-export {};
 
 // dist/types/core/chat-types.d.ts
 /**

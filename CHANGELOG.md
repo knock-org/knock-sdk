@@ -5,6 +5,19 @@ All notable changes to this project are documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [0.1.6] - 2026-12-02
+
+Chat: types for every part of a skin.
+
+### Added
+
+- Types for every part of a chat skin, in place of open `{ [key: string]: unknown }` groups:
+  `KnockChatTypography` (`body`, `display` and `mono` font stacks, `pairing`, `size`, `weights`,
+  `loadFonts`…), `KnockChatShape`, `KnockChatBubble` (with `inset`, the space around the bubble's
+  picture, and `gap`, the space before its label), `KnockChatLayout` and `KnockChatSidebar`, `KnockChatMotion`, and `density`,
+  `elevation`, `replies` and `responsive` on `KnockChatSkin`. Each documents its values and range.
+  `bubble.inset` and `bubble.gap` need Knock tag 0.10.5, which is on the stable tags.
+
 ## [0.1.5] - 2026-11-22
 
 Chat: continue on Telegram or Slack — continueOn, continuedOn, resolveAction results.
@@ -178,6 +191,7 @@ First public release.
 - `knockai/testing`: an in-memory mock for your tests.
 - Core is about 1.7 KB gzip, with zero dependencies.
 
+[0.1.6]: https://github.com/knock-org/knock-sdk/releases/tag/v0.1.6
 [0.1.5]: https://github.com/knock-org/knock-sdk/releases/tag/v0.1.5
 [0.1.4]: https://github.com/knock-org/knock-sdk/releases/tag/v0.1.4
 [0.1.3]: https://github.com/knock-org/knock-sdk/releases/tag/v0.1.3

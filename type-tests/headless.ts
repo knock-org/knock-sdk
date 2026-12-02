@@ -123,3 +123,24 @@ knock.chat.setSkin({ preset: 'nightshift', colorsLight: { brand: '#B07400' } });
 knock.chat.setSkin({ colors: { bg: 0xffffff } });
 // @ts-expect-error colors names the chat's tokens: bg, not background
 knock.chat.setSkin({ colors: { background: '#FFFFFF' } });
+
+// The skin's groups: typed keys, so a typo or a wrong value fails to compile.
+knock.chat.setSkin({
+  typography: { body: '"Libre Franklin", sans-serif', display: '"Libre Franklin", sans-serif', size: 15, weights: { strong: 600 }, loadFonts: false },
+  shape: { radius: 16, bubbleRadius: null },
+  bubble: { size: 56, inset: 4, gap: 6, label: 'Need help?', icon: 'help', late: false },
+  layout: { position: 'left', mode: 'sidebar', sidebar: { behavior: 'push', trigger: 'tab', shortcut: null } },
+  motion: { preset: 'morph', curve: 'snappy', speed: 1.2, webgl: 'off' },
+  density: 'compact',
+  elevation: 'flat',
+  replies: 'bubble',
+  responsive: { mobilePresentation: 'sheet' },
+});
+// @ts-expect-error the font stacks are body, display and mono: not fontFamily
+knock.chat.setSkin({ typography: { fontFamily: 'Inter' } });
+// @ts-expect-error a bubble's inset is a number of px
+knock.chat.setSkin({ bubble: { inset: '4px' } });
+// @ts-expect-error a sidebar pushes or overlays the page
+knock.chat.setSkin({ layout: { sidebar: { behavior: 'slide' } } });
+// @ts-expect-error density is compact, comfortable or airy
+knock.chat.setSkin({ density: 'cozy' });

@@ -12,11 +12,14 @@ defines the same API on `window.knock` (and on `window.knockai`, for pages that 
 
 Framework bindings: `@knock-ai/sdk/react`, `@knock-ai/sdk/vue`, `@knock-ai/sdk/angular`. Test mock:
 `@knock-ai/sdk/testing`.
-With an AI coding agent: `npx skills add knock-org/knock-sdk` installs the install skill for the
-agents it detects (`-a <agent>` to choose). Then ask the agent to install the Knock SDK (in Claude
-Code, `/install-knock-sdk`; in Codex, `$install-knock-sdk`). An agent without skills support can
-follow
-https://raw.githubusercontent.com/knock-org/knock-sdk/main/skills/install-knock-sdk/SKILL.md
+With an AI coding agent: `npx skills add knock-org/knock-sdk` offers two skills, `install-knock-sdk`
+and `customize-knock-chat`, for the agents it detects (`-a <agent>` to choose). Then ask the agent to
+install the Knock SDK (in Claude Code, `/install-knock-sdk`; in Codex, `$install-knock-sdk`). Once
+the SDK is in, ask it to customize the Knock chat (`/customize-knock-chat`, `$customize-knock-chat`)
+to change the chat's look, what opens it, where it shows, or to test it. An agent without skills
+support can follow
+https://raw.githubusercontent.com/knock-org/knock-sdk/main/skills/install-knock-sdk/SKILL.md or
+https://raw.githubusercontent.com/knock-org/knock-sdk/main/skills/customize-knock-chat/SKILL.md
 directly.
 
 ## Minimum working integration
@@ -140,3 +143,4 @@ readiness check is needed. On the server every call does nothing.
 - docs/csp.md: Content-Security-Policy
 - docs/faq.md
 - skills/install-knock-sdk/SKILL.md: the step-by-step install for coding agents
+- skills/customize-knock-chat/SKILL.md: changing the chat's look and behaviour, for coding agents, once the SDK is installed
